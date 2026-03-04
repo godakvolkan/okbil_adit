@@ -62,6 +62,20 @@ If everything is set up correctly, you should see your new app running in the An
 
 This is one way to run your app — you can also build it directly from Android Studio or Xcode.
 
+## 📱 APK Test Etme ve Video Rehberi
+
+### Video Rehberi
+Uygulamanın kullanım ve kurulum detayları için bu videoyu izleyebilirsiniz:
+**[OkbilApp Tanıtım Videosu](https://youtu.be/VFTcGY0IMd8)**
+
+### Android Studio ile APK Testi
+Android Studio üzerinden **Debug APK** testi yaparken dikkat etmeniz gereken en önemli nokta şudur:
+> **ÖNEMLİ:** Android Studio ile uygulamayı çalıştırırken veya Debug APK'yı test ederken, terminalde mutlaka **`npx expo start`** komutunun çalışıyor olması gerekmektedir. Aksi takdirde uygulama açılışta JavaScript paketlerini çekemeyeceği için hata verecektir.
+
+### APK Dosya Yolu
+Build alınan güncel APK dosyasını aşağıdaki konumda bulabilirsiniz:
+`\OkbilApp\android\app\build\outputs\apk\debug\app-debug.apk`
+
 ## Step 3: Modify your app
 
 Now that you have successfully run the app, let's make changes!
