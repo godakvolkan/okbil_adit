@@ -1,8 +1,8 @@
 export const theme = {
     colors: {
-        primary: '#FF8533', // Modern soft orange
-        primaryLight: '#FFF0E6',
-        secondary: '#5A9BD5', // Calm blue
+        primary: '#0EA5E9', // Premium Health Blue
+        primaryLight: '#F0F9FF',
+        secondary: '#6366F1', // Indigo
         success: '#4ADE80',
         error: '#F87171',
         warning: '#FBBF24',

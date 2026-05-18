@@ -8,6 +8,7 @@ import {
     FlatList,
     Alert,
     Modal,
+    ActivityIndicator,
 } from 'react-native';
 import { Book, CheckCircle, Play, ChevronRight, X, Clock, Award } from 'lucide-react-native';
 import { theme } from '../theme';
@@ -47,6 +48,13 @@ const MODULES = [
 const EducationScreen = () => {
     const { isDarkMode, fontSize } = useTheme();
     const [selectedModule, setSelectedModule] = React.useState<any>(null);
+    const [isLoading, setIsLoading] = React.useState(false);
+    const [moduleContent, setModuleContent] = React.useState<string | null>(null);
+
+    const onSelectModule = (item: any) => {
+        setModuleContent(null);
+        setSelectedModule(item);
+    };
 
     const containerStyle = [
         styles.container,
@@ -67,7 +75,7 @@ const EducationScreen = () => {
     const renderItem = ({ item }: { item: any }) => (
         <TouchableOpacity
             style={[cardStyle(styles.card), theme.shadows.soft]}
-            onPress={() => setSelectedModule(item)}
+            onPress={() => onSelectModule(item)}
         >
             <View style={[styles.iconContainer, isDarkMode && { backgroundColor: '#333' }]}>{item.icon}</View>
             <View style={styles.cardInfo}>
@@ -139,30 +147,32 @@ const EducationScreen = () => {
                                         Bu eğitim modülünde {selectedModule.title.toLowerCase()} hakkında temel bilgileri ve günlük yaşamda dikkat etmeniz gerekenleri öğreneceksiniz.
                                     </Text>
 
-                                    <Text style={textStyle(styles.sectionHeading)}>Neler Öğreneceksiniz?</Text>
+                                    <TouchableOpacity
+                                        style={styles.startBtn}
+                                        onPress={() => {
+                                            setIsLoading(true);
+                                            setTimeout(() => {
+                                                setIsLoading(false);
+                                                setModuleContent('Bu bölümün video içeriği başarıyla yüklendi. Aşağıdaki oynatıcıdan izlemeye başlayabilirsiniz.');
+                                            }, 1000);
+                                        }}
+                                    >
+                                        {isLoading ? <ActivityIndicator color="white" /> : <Text style={styles.startBtnText}>Dersi Başlat / Videoyu Aç</Text>}
+                                    </TouchableOpacity>
+
+                                    {moduleContent && (
+                                        <View style={[styles.videoPlayer, isDarkMode && { backgroundColor: '#000' }]}>
+                                            <Play color="white" size={40} />
+                                            <Text style={styles.videoPlayerText}>Video Oynatılıyor...</Text>
+                                        </View>
+                                    )}
+
+                                    <Text style={textStyle(styles.sectionHeading)}>Önemli Notlar</Text>
                                     <View style={styles.bulletItem}>
                                         <CheckCircle size={16} color={theme.colors.success} />
-                                        <Text style={textStyle(styles.bulletText)}>Temel kavramlar ve tıbbi süreçler.</Text>
-                                    </View>
-                                    <View style={styles.bulletItem}>
-                                        <CheckCircle size={16} color={theme.colors.success} />
-                                        <Text style={textStyle(styles.bulletText)}>Semptom yönetimi ve pratik ipuçları.</Text>
-                                    </View>
-                                    <View style={styles.bulletItem}>
-                                        <CheckCircle size={16} color={theme.colors.success} />
-                                        <Text style={textStyle(styles.bulletText)}>Beslenme ve egzersiz önerileri.</Text>
+                                        <Text style={textStyle(styles.bulletText)}>Düzenli takip hayati önem taşır.</Text>
                                     </View>
                                 </View>
-
-                                <TouchableOpacity
-                                    style={styles.startBtn}
-                                    onPress={() => {
-                                        setSelectedModule(null);
-                                        Alert.alert('Eğitim Başladı', 'Video ve metin içeriği yükleniyor...');
-                                    }}
-                                >
-                                    <Text style={styles.startBtnText}>Eğitimi Başlat</Text>
-                                </TouchableOpacity>
                             </ScrollView>
                         )}
                     </View>
@@ -325,6 +335,24 @@ const styles = StyleSheet.create({
         ...theme.typography.body,
         color: theme.colors.white,
         fontWeight: '700',
+    },
+    videoPlayer: {
+        width: '100%',
+        height: 180,
+        backgroundColor: '#1A1A1A',
+        borderRadius: 16,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginTop: 20,
+        marginBottom: 20,
+        borderWidth: 1,
+        borderColor: '#333',
+    },
+    videoPlayerText: {
+        ...theme.typography.caption,
+        color: '#FFF',
+        marginTop: 10,
+        fontWeight: '600',
     },
 });
 

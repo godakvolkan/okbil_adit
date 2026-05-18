@@ -9,16 +9,34 @@ import {
     EducationScreen,
     ProfileScreen,
     AdminScreen,
+    VisionScreen,
     OnboardingScreen,
     LoginScreen,
 } from '../screens';
 
-const Tab = createBottomTabNavigator();
-const Stack = createNativeStackNavigator();
+// Navigation Type Definitions
+export type RootStackParamList = {
+    Onboarding: undefined;
+    AppTabs: undefined;
+    Login: undefined;
+    Vision: undefined;
+};
+
+export type TabParamList = {
+    Dashboard: undefined;
+    Journal: undefined;
+    Education: undefined;
+    Profile: undefined;
+    Admin: undefined;
+};
+
+const Tab = createBottomTabNavigator<TabParamList>();
+const Stack = createNativeStackNavigator<RootStackParamList>();
 
 const TabNavigator = () => {
     return (
         <Tab.Navigator
+            id="MainTabs"
             screenOptions={{
                 headerShown: false,
                 tabBarActiveTintColor: theme.colors.primary,
@@ -78,10 +96,15 @@ const TabNavigator = () => {
 
 export const MainNavigator = () => {
     return (
-        <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName="Onboarding">
+        <Stack.Navigator 
+            id="MainStack"
+            screenOptions={{ headerShown: false }} 
+            initialRouteName="Onboarding"
+        >
             <Stack.Screen name="Onboarding" component={OnboardingScreen} />
-            <Stack.Screen name="AppTabs" component={TabNavigator} />
-            <Stack.Screen name="Login" component={LoginScreen} />
+            <Stack.Screen name="AppTabs" component={TabNavigator as any} />
+            <Stack.Screen name="Login" component={LoginScreen as any} />
+            <Stack.Screen name="Vision" component={VisionScreen} />
         </Stack.Navigator>
     );
 };

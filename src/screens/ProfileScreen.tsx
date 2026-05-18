@@ -10,13 +10,50 @@ import {
     Alert,
     Modal,
 } from 'react-native';
-import { User, Settings, Moon, Type, Trash2, Camera, ChevronRight, X } from 'lucide-react-native';
+import * as ImagePicker from 'expo-image-picker';
+import { 
+    User, 
+    Settings, 
+    Moon, 
+    Type, 
+    Trash2, 
+    Camera, 
+    ChevronRight, 
+    X,
+    Bell,
+    Lock,
+    Shield,
+    HelpCircle,
+    Info,
+    Mail,
+    Smartphone
+} from 'lucide-react-native';
 import { theme } from '../theme';
 import { useTheme } from '../context/ThemeContext';
 
 const ProfileScreen = () => {
     const { isDarkMode, toggleDarkMode, fontSize, updateFontSize } = useTheme();
     const [isFontModalVisible, setIsFontModalVisible] = React.useState(false);
+    const [profileImage, setProfileImage] = React.useState<string | null>(null);
+
+    const pickImage = async () => {
+        const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (status !== 'granted') {
+            Alert.alert('İzin Gerekli', 'Galeriye erişim izni vermeniz gerekiyor.');
+            return;
+        }
+
+        const result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ['images'],
+            allowsEditing: true,
+            aspect: [1, 1],
+            quality: 0.8,
+        });
+
+        if (!result.canceled) {
+            setProfileImage(result.assets[0].uri);
+        }
+    };
 
     const clearAllData = () => {
         Alert.alert(
@@ -28,7 +65,7 @@ const ProfileScreen = () => {
                     text: 'Tümünü Sil',
                     style: 'destructive',
                     onPress: () => {
-                        // Burada gerçek bir veritabanı silme işlemi (AsyncStorage vb.) yapılabilir
+                        setProfileImage(null);
                         Alert.alert('Başarılı', 'Tüm cihaz verileri temizlendi. Uygulama sıfırlandı.');
                     }
                 },
@@ -95,17 +132,58 @@ const ProfileScreen = () => {
             <View style={styles.header}>
                 <View style={styles.profileImageContainer}>
                     <View style={[styles.avatarPlaceholder, isDarkMode && { backgroundColor: '#333', borderColor: '#444' }]}>
-                        <User color={isDarkMode ? '#AAA' : theme.colors.textLight} size={40} />
+                        {profileImage ? (
+                            <Image source={{ uri: profileImage }} style={styles.avatarImage} />
+                        ) : (
+                            <User color={isDarkMode ? '#AAA' : theme.colors.textLight} size={40} />
+                        )}
                     </View>
                     <TouchableOpacity
                         style={styles.editBtn}
-                        onPress={() => Alert.alert('Profil', 'Fotoğraf değiştirme özelliği yakında!')}
+                        onPress={pickImage}
                     >
                         <Camera color={theme.colors.white} size={16} />
                     </TouchableOpacity>
                 </View>
                 <Text style={textStyle(styles.userName)}>Mehmet Bey</Text>
                 <Text style={[styles.userEmail, isDarkMode && { color: '#888' }]}>mehmet@example.com</Text>
+            </View>
+
+            <View style={styles.section}>
+                <Text style={styles.sectionTitle}>Hesap ve Güvenlik</Text>
+
+                <TouchableOpacity
+                    style={[styles.settingItem, isDarkMode && { backgroundColor: '#1E1E1E', borderColor: '#333' }]}
+                    onPress={() => Alert.alert('Kişisel Bilgiler', 'Bu özellik yakında aktif olacaktır.')}
+                >
+                    <View style={[styles.settingIcon, isDarkMode && { backgroundColor: '#2D3748' }]}>
+                        <User color="#4299E1" size={20} />
+                    </View>
+                    <Text style={textStyle(styles.settingLabel)}>Kişisel Bilgiler</Text>
+                    <ChevronRight color={theme.colors.textLight} size={20} />
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                    style={[styles.settingItem, isDarkMode && { backgroundColor: '#1E1E1E', borderColor: '#333' }]}
+                    onPress={() => Alert.alert('Güvenlik', 'Şifre ve güvenlik ayarları yakında gelecektir.')}
+                >
+                    <View style={[styles.settingIcon, isDarkMode && { backgroundColor: '#2D3748' }]}>
+                        <Lock color="#48BB78" size={20} />
+                    </View>
+                    <Text style={textStyle(styles.settingLabel)}>Şifre Değiştir</Text>
+                    <ChevronRight color={theme.colors.textLight} size={20} />
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                    style={[styles.settingItem, isDarkMode && { backgroundColor: '#1E1E1E', borderColor: '#333' }]}
+                    onPress={() => Alert.alert('Gizlilik', 'Gizlilik tercihleri yakında gelecektir.')}
+                >
+                    <View style={[styles.settingIcon, isDarkMode && { backgroundColor: '#2D3748' }]}>
+                        <Shield color="#F6E05E" size={20} />
+                    </View>
+                    <Text style={textStyle(styles.settingLabel)}>Gizlilik Tercihleri</Text>
+                    <ChevronRight color={theme.colors.textLight} size={20} />
+                </TouchableOpacity>
             </View>
 
             <View style={styles.section}>
@@ -119,6 +197,9 @@ const ProfileScreen = () => {
                         <Type color={theme.colors.secondary} size={20} />
                     </View>
                     <Text style={textStyle(styles.settingLabel)}>Yazı Boyutu</Text>
+                    <View style={styles.badge}>
+                        <Text style={styles.badgeText}>{fontSize === 16 ? 'Normal' : fontSize === 14 ? 'Küçük' : 'Büyük'}</Text>
+                    </View>
                     <ChevronRight color={theme.colors.textLight} size={20} />
                 </TouchableOpacity>
 
@@ -134,10 +215,47 @@ const ProfileScreen = () => {
                         thumbColor={isDarkMode ? theme.colors.primary : '#f4f3f4'}
                     />
                 </View>
+
+                <TouchableOpacity
+                    style={[styles.settingItem, isDarkMode && { backgroundColor: '#1E1E1E', borderColor: '#333' }]}
+                    onPress={() => Alert.alert('Bildirimler', 'Bildirim ayarları yakında gelecektir.')}
+                >
+                    <View style={[styles.settingIcon, isDarkMode && { backgroundColor: '#333' }]}>
+                        <Bell color="#F6AD55" size={20} />
+                    </View>
+                    <Text style={textStyle(styles.settingLabel)}>Bildirimler</Text>
+                    <Switch value={true} trackColor={{ false: theme.colors.border, true: theme.colors.primary }} />
+                </TouchableOpacity>
             </View>
 
             <View style={styles.section}>
-                <Text style={styles.sectionTitle}>Gizlilik ve Güvenlik</Text>
+                <Text style={styles.sectionTitle}>Destek ve Bilgi</Text>
+
+                <TouchableOpacity
+                    style={[styles.settingItem, isDarkMode && { backgroundColor: '#1E1E1E', borderColor: '#333' }]}
+                    onPress={() => Alert.alert('Yardım', 'Destek merkezi yakında aktif olacaktır.')}
+                >
+                    <View style={[styles.settingIcon, isDarkMode && { backgroundColor: '#333' }]}>
+                        <HelpCircle color="#667EEA" size={20} />
+                    </View>
+                    <Text style={textStyle(styles.settingLabel)}>Yardım Merkezi</Text>
+                    <ChevronRight color={theme.colors.textLight} size={20} />
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                    style={[styles.settingItem, isDarkMode && { backgroundColor: '#1E1E1E', borderColor: '#333' }]}
+                    onPress={() => Alert.alert('Hakkında', 'OkbilApp v1.0.0\n\n© 2024 Tüm hakları saklıdır.')}
+                >
+                    <View style={[styles.settingIcon, isDarkMode && { backgroundColor: '#333' }]}>
+                        <Info color="#A0AEC0" size={20} />
+                    </View>
+                    <Text style={textStyle(styles.settingLabel)}>Uygulama Hakkında</Text>
+                    <ChevronRight color={theme.colors.textLight} size={20} />
+                </TouchableOpacity>
+            </View>
+
+            <View style={styles.section}>
+                <Text style={styles.sectionTitle}>Tehlikeli Bölge</Text>
 
                 <TouchableOpacity
                     style={[styles.settingItem, styles.deleteItem, isDarkMode && { backgroundColor: '#1E1E1E' }]}
@@ -182,6 +300,11 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         borderWidth: 1,
         borderColor: theme.colors.border,
+        overflow: 'hidden',
+    },
+    avatarImage: {
+        width: '100%',
+        height: '100%',
     },
     editBtn: {
         position: 'absolute',
@@ -296,6 +419,18 @@ const styles = StyleSheet.create({
         height: 10,
         borderRadius: 5,
         backgroundColor: theme.colors.primary,
+    },
+    badge: {
+        backgroundColor: '#EDF2F7',
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 8,
+        marginRight: 8,
+    },
+    badgeText: {
+        fontSize: 12,
+        color: '#4A5568',
+        fontWeight: '600',
     },
 });
 

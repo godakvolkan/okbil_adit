@@ -13,6 +13,9 @@
     },
     "android": {
       "package": "com.okbilapp"
-    }
+    },
+    "plugins": [
+      "expo-sqlite"
+    ]
   }
 }

@@ -17,6 +17,7 @@ import ProfileScreen from './ProfileScreen';
 import NutritionScreen from './NutritionScreen';
 import ForumScreen from './ForumScreen';
 import AdminScreen from './AdminScreen';
+import VisionScreen from './VisionScreen';
 
 export {
     DashboardScreen,
@@ -26,7 +27,8 @@ export {
     ProfileScreen,
     NutritionScreen,
     ForumScreen,
-    AdminScreen
+    AdminScreen,
+    VisionScreen,
 };
 
 export const LoginScreen = () => <PlaceholderScreen name="Giriş / Kayıt" />;
