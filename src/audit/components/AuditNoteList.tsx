@@ -23,10 +23,11 @@ interface Props {
   onExportMd: () => void;
   onImportMd: () => void;
   onExportDocx: () => void;
+  onAutoFix: () => void;
   onClose: () => void;
 }
 
-export function AuditNoteList({ notes, onEdit, onDelete, onExportMd, onImportMd, onExportDocx, onClose }: Props) {
+export function AuditNoteList({ notes, onEdit, onDelete, onExportMd, onImportMd, onExportDocx, onAutoFix, onClose }: Props) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editText, setEditText] = useState('');
   const [saving, setSaving] = useState(false);
@@ -134,7 +135,16 @@ export function AuditNoteList({ notes, onEdit, onDelete, onExportMd, onImportMd,
           disabled={notes.length === 0}
         >
           <Text style={[styles.exportText, notes.length === 0 && styles.exportTextDisabled]}>
-            Word (.docx)
+            Word
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.exportBtn, { backgroundColor: '#38a169' }, notes.length === 0 && styles.exportBtnDisabled]}
+          onPress={onAutoFix}
+          disabled={notes.length === 0}
+        >
+          <Text style={[styles.exportText, notes.length === 0 && styles.exportTextDisabled]}>
+            🤖 Otonom Düzelt
           </Text>
         </TouchableOpacity>
       </View>

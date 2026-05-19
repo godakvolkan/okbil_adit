@@ -20,21 +20,21 @@ const MOCK_JOURNAL_ENTRIES = [
     {
         id: '1',
         date: '26 Şubat 2025',
-        pain: 'Orta (4/10)',
+        pain: '4/10', // Updated to match new entry format
         fatigue: 'Var',
         appetite: 'İyi',
     },
     {
         id: '2',
         date: '25 Şubat 2025',
-        pain: 'Düşük (2/10)',
+        pain: '2/10', // Updated to match new entry format
         fatigue: 'Yok',
         appetite: 'Az',
     },
     {
         id: '3',
         date: '24 Şubat 2025',
-        pain: 'Yok (0/10)',
+        pain: '0/10', // Updated to match new entry format
         fatigue: 'Yok',
         appetite: 'İyi',
     },
@@ -45,7 +45,7 @@ const JournalScreen = () => {
     const [modalVisible, setModalVisible] = useState(false);
     const [entries, setEntries] = useState(MOCK_JOURNAL_ENTRIES);
     const [newEntry, setNewEntry] = useState({
-        pain: '',
+        pain: '', // Stored as a number string (e.g., "4")
         fatigue: 'Yok',
         appetite: 'İyi',
     });
@@ -67,10 +67,17 @@ const JournalScreen = () => {
     ];
 
     const addEntry = () => {
+        const painValue = parseInt(newEntry.pain);
+        if (isNaN(painValue) || painValue < 0 || painValue > 10) {
+            Alert.alert('Hata', 'Ağrı seviyesi 0 ile 10 arasında bir sayı olmalıdır.');
+            return;
+        }
+
         const entry = {
             id: (entries.length + 1).toString(),
             date: new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }),
             ...newEntry,
+            pain: `${newEntry.pain}/10`, // Store as "X/10" for consistency with mock data and display
         };
         setEntries([entry, ...entries]);
         setModalVisible(false);
@@ -105,7 +112,8 @@ const JournalScreen = () => {
     );
 
     const renderItem = ({ item }) => {
-        const painNum = parseInt(item.pain) || 0;
+        // Extract number from "X/10" format
+        const painNum = parseInt(item.pain.split('/')[0]) || 0;
         const painColor = painNum > 7 ? '#e53e3e' : painNum > 3 ? '#ecc94b' : '#38a169';
 
         return (
@@ -123,7 +131,7 @@ const JournalScreen = () => {
                 <View style={styles.cardBody}>
                     <View style={styles.tagRow}>
                         <View style={[styles.tag, isDarkMode && { backgroundColor: '#333' }]}>
-                            <Text style={[styles.tagText, isDarkMode && { color: '#AAA' }]}>🔥 Ağrı: {item.pain}/10</Text>
+                            <Text style={[styles.tagText, isDarkMode && { color: '#AAA' }]}>🔥 Ağrı: {item.pain}</Text>
                         </View>
                         <View style={[styles.tag, isDarkMode && { backgroundColor: '#333' }]}>
                             <Text style={[styles.tagText, isDarkMode && { color: '#AAA' }]}>💤 Halsizlik: {item.fatigue}</Text>
@@ -184,9 +192,9 @@ const JournalScreen = () => {
                                 </TouchableOpacity>
                             </View>
 
-                            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.modalScroll}>
+                            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.modalScrollContent}>
                                 <Text style={textStyle(styles.inputLabel)}>Ağrı Seviyesi (0-10)</Text>
-                                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scoreRow}>
+                                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scoreRowContent}>
                                     {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
                                         <TouchableOpacity
                                             key={num}
@@ -255,7 +263,6 @@ const JournalScreen = () => {
                                 <TouchableOpacity style={styles.saveBtn} onPress={addEntry}>
                                     <Text style={styles.saveBtnText}>Kaydı Tamamla</Text>
                                 </TouchableOpacity>
-                                <View style={{ height: 20 }} />
                             </ScrollView>
                         </View>
                     </KeyboardAvoidingView>
@@ -392,13 +399,15 @@ const styles = StyleSheet.create({
     },
     keyboardView: {
         width: '100%',
+        flex: 1, // Allow KeyboardAvoidingView to take full height
+        justifyContent: 'flex-end', // Push content to bottom
     },
     modalContent: {
         backgroundColor: theme.colors.white,
         borderTopLeftRadius: 30,
         borderTopRightRadius: 30,
         padding: 24,
-        maxHeight: '90%',
+        flex: 1, // Allow modalContent to expand within KeyboardAvoidingView
     },
     modalHeader: {
         flexDirection: 'row',
@@ -413,8 +422,9 @@ const styles = StyleSheet.create({
     closeBtn: {
         padding: 4,
     },
-    modalScroll: {
-        paddingBottom: 20,
+    modalScrollContent: { // Renamed and modified
+        flexGrow: 1, // Allow content to push scroll view to fill available space
+        paddingBottom: 60, // Increased padding to ensure save button is visible above keyboard
     },
     inputLabel: {
         ...theme.typography.body,
@@ -423,9 +433,11 @@ const styles = StyleSheet.create({
         marginBottom: 12,
         marginTop: 8,
     },
-    scoreRow: {
+    scoreRowContent: { // New style for horizontal ScrollView's contentContainerStyle
         flexDirection: 'row',
+        alignItems: 'center',
         marginBottom: 20,
+        paddingHorizontal: 0, // Ensure no extra padding from parent
     },
     scoreBtn: {
         width: 44,
@@ -437,6 +449,7 @@ const styles = StyleSheet.create({
         marginRight: 10,
         borderWidth: 1,
         borderColor: theme.colors.border,
+        flexShrink: 0, // Prevent buttons from shrinking
     },
     selectedScore: {
         backgroundColor: theme.colors.primary,

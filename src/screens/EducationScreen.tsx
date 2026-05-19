@@ -9,8 +9,9 @@ import {
     Alert,
     Modal,
     ActivityIndicator,
+    SafeAreaView, // Import SafeAreaView
 } from 'react-native';
-import { Book, CheckCircle, Play, ChevronRight, X, Clock, Award } from 'lucide-react-native';
+import { Book, CheckCircle, Play, ChevronRight, X, Clock, Award, GraduationCap } from 'lucide-react-native'; // Add GraduationCap for header
 import { theme } from '../theme';
 import { useTheme } from '../context/ThemeContext';
 
@@ -26,7 +27,7 @@ const MODULES = [
         id: '2',
         title: 'Ağrı Yönetimi',
         status: 'Devam Et',
-        icon: <Play color={theme.colors.primary} size={24} />,
+        icon: <Play color={theme.colors.white} size={24} />, // Changed icon color for 'Devam Et' to white for better contrast on primary background
         completed: false,
     },
     {
@@ -72,30 +73,54 @@ const EducationScreen = () => {
         isDarkMode && { backgroundColor: '#1E1E1E', borderColor: '#333' }
     ];
 
-    const renderItem = ({ item }: { item: any }) => (
-        <TouchableOpacity
-            style={[cardStyle(styles.card), theme.shadows.soft]}
-            onPress={() => onSelectModule(item)}
-        >
-            <View style={[styles.iconContainer, isDarkMode && { backgroundColor: '#333' }]}>{item.icon}</View>
-            <View style={styles.cardInfo}>
-                <Text style={textStyle(styles.cardTitle)}>{item.title}</Text>
-                <Text style={[styles.cardStatus, item.completed && styles.completedText, isDarkMode && !item.completed && { color: '#888' }]}>
-                    {item.status}
-                </Text>
-            </View>
-            {item.completed ? (
-                <CheckCircle color={theme.colors.success} size={20} />
-            ) : (
-                <ChevronRight color={theme.colors.textLight} size={20} />
-            )}
-        </TouchableOpacity>
-    );
+    const renderItem = ({ item }: { item: any }) => {
+        const isContinuing = item.status === 'Devam Et';
+        const isNotStarted = item.status === 'Başlamadı';
+
+        return (
+            <TouchableOpacity
+                style={[
+                    cardStyle(styles.card),
+                    theme.shadows.soft,
+                    isContinuing && { borderWidth: 1, borderColor: theme.colors.primary }, // Highlight 'Devam Et'
+                ]}
+                onPress={() => onSelectModule(item)}
+            >
+                <View style={[
+                    styles.iconContainer,
+                    isDarkMode && { backgroundColor: '#333' },
+                    isContinuing && { backgroundColor: theme.colors.primary }, // Primary background for 'Devam Et'
+                ]}>
+                    {item.icon}
+                </View>
+                <View style={styles.cardInfo}>
+                    <Text style={textStyle(styles.cardTitle)}>{item.title}</Text>
+                    <Text style={[
+                        styles.cardStatus,
+                        item.completed && styles.completedText,
+                        isContinuing && styles.inProgressText, // New style for 'Devam Et'
+                        isNotStarted && styles.notStartedText, // New style for 'Başlamadı'
+                        isDarkMode && !item.completed && !isContinuing && !isNotStarted && { color: '#888' } // Fallback for dark mode
+                    ]}>
+                        {item.status}
+                    </Text>
+                </View>
+                {item.completed ? (
+                    <CheckCircle color={theme.colors.success} size={20} />
+                ) : (
+                    <ChevronRight color={isContinuing ? theme.colors.primary : theme.colors.textLight} size={20} /> // Chevron color based on status
+                )}
+            </TouchableOpacity>
+        );
+    };
 
     return (
-        <View style={containerStyle}>
+        <SafeAreaView style={containerStyle}>
             <View style={styles.header}>
-                <Text style={textStyle(styles.title)}>Eğitim Kütüphanesi</Text>
+                <View style={styles.headerTitleRow}>
+                    <GraduationCap color={isDarkMode ? theme.colors.white : theme.colors.primary} size={28} />
+                    <Text style={textStyle(styles.title)}>Eğitim Kütüphanesi</Text>
+                </View>
                 <Text style={[styles.subtitle, isDarkMode && { color: '#888' }]}>Sağlığınız hakkında her şeyi öğrenin.</Text>
             </View>
 
@@ -178,7 +203,7 @@ const EducationScreen = () => {
                     </View>
                 </View>
             </Modal>
-        </View>
+        </SafeAreaView>
     );
 };
 
@@ -189,13 +214,21 @@ const styles = StyleSheet.create({
     },
     header: {
         paddingHorizontal: theme.spacing.lg,
-        paddingTop: theme.spacing.xl,
+        paddingTop: theme.spacing.xl, // Adjusted in SafeAreaView, but keep for consistency
         marginBottom: theme.spacing.md,
+    },
+    headerTitleRow: { // New style for title and icon
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 8,
+        gap: 10,
     },
     title: {
         ...theme.typography.h1,
         color: theme.colors.text,
-        marginBottom: 4,
+        // marginBottom: 4, // Removed, now handled by headerTitleRow
+        fontSize: theme.typography.h1.fontSize + 4, // Slightly larger
+        fontWeight: '800', // Bolder
     },
     subtitle: {
         ...theme.typography.body,
@@ -209,14 +242,18 @@ const styles = StyleSheet.create({
         backgroundColor: theme.colors.white,
         flexDirection: 'row',
         alignItems: 'center',
-        padding: theme.spacing.md,
-        borderRadius: theme.borderRadius.lg,
+        paddingVertical: theme.spacing.md + 4, // Increased vertical padding
+        paddingHorizontal: theme.spacing.lg, // Increased horizontal padding
+        borderRadius: theme.borderRadius.xl, // Larger border radius
         marginBottom: theme.spacing.md,
+        // Added a subtle border for definition
+        borderWidth: 1,
+        borderColor: theme.colors.surface, // Default border color
     },
     iconContainer: {
-        width: 48,
-        height: 48,
-        borderRadius: 12,
+        width: 56, // Larger icon container
+        height: 56,
+        borderRadius: 16, // Larger border radius
         backgroundColor: theme.colors.surface,
         justifyContent: 'center',
         alignItems: 'center',
@@ -238,6 +275,14 @@ const styles = StyleSheet.create({
         color: theme.colors.success,
         fontWeight: '600',
     },
+    inProgressText: { // New style for 'Devam Et'
+        color: theme.colors.primary,
+        fontWeight: '600',
+    },
+    notStartedText: { // New style for 'Başlamadı'
+        color: theme.colors.textLight,
+        fontWeight: '500',
+    },
     modalOverlay: {
         flex: 1,
         backgroundColor: 'rgba(0,0,0,0.5)',
@@ -257,8 +302,8 @@ const styles = StyleSheet.create({
         marginBottom: 20,
     },
     modalTitle: {
-        ...theme.typography.h3,
-        color: theme.colors.textLight,
+        ...theme.typography.h2, // Slightly larger for modal title
+        color: theme.colors.text, // Changed from textLight for better prominence
         fontWeight: '700',
     },
     moduleHero: {

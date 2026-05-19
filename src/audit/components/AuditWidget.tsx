@@ -210,6 +210,31 @@ export function AuditWidget({ deps, appName = 'App', initialPosition }: Props) {
     }
   };
 
+  const handleAutoFix = async () => {
+    // We intentionally don't use base64 here so we don't blow up the LLM context window!
+    const all = await manager.getAll();
+    const md = buildMarkdown(all, { appName, exportedAt: new Date().toISOString(), totalNotes: all.length });
+    
+    try {
+      Alert.alert("Otonom Onarım Başladı", "Lokal sunucuya istek gönderildi. Lütfen bekleyin...");
+      // Fiziksel telefonun bilgisayara bağlanabilmesi için lokal IP adresinizi kullanıyoruz:
+      const host = '192.168.1.10'; 
+      const res = await fetch(`http://${host}:3000/repair`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ markdown: md })
+      });
+      if (res.ok) {
+        Alert.alert("Başarılı", "Onarım uygulandı! Fast Refresh ekranı yenileyecek.");
+        setMode('idle');
+      } else {
+        Alert.alert("Hata", "Sunucu hata döndürdü.");
+      }
+    } catch (e) {
+      Alert.alert("Bağlantı Hatası", "Lokal sunucu (localhost:3000) çalışmıyor olabilir.");
+    }
+  };
+
   return (
     <>
       {mode === 'idle' && (
@@ -248,6 +273,7 @@ export function AuditWidget({ deps, appName = 'App', initialPosition }: Props) {
           onExportMd={handleExportMd}
           onImportMd={handleImportMd}
           onExportDocx={handleExportDocx}
+          onAutoFix={handleAutoFix}
           onClose={() => setMode('idle')}
         />
       </Modal>
