@@ -79,22 +79,26 @@ const JournalScreen = () => {
     };
 
     const renderSummary = () => (
-        <View style={[cardStyle(styles.summaryCard), theme.shadows.medium]}>
-            <Text style={textStyle(styles.summaryTitle)}>Haftalık Özet</Text>
+        <View style={[
+            styles.summaryCard, 
+            theme.shadows.medium,
+            isDarkMode ? { backgroundColor: '#2C2C2E', borderColor: '#444', borderWidth: 1 } : { backgroundColor: theme.colors.primary }
+        ]}>
+            <Text style={[styles.summaryTitle, { color: '#FFFFFF' }]}>Haftalık Özet</Text>
             <View style={styles.statsRow}>
                 <View style={styles.statItem}>
-                    <Text style={styles.statValue}>4.2</Text>
-                    <Text style={styles.statLabel}>Ort. Ağrı</Text>
+                    <Text style={[styles.statValue, { color: '#FFFFFF' }]}>4.2</Text>
+                    <Text style={[styles.statLabel, { color: '#E0E0E0' }]}>Ort. Ağrı</Text>
                 </View>
-                <View style={styles.statDivider} />
+                <View style={[styles.statDivider, { backgroundColor: 'rgba(255,255,255,0.3)' }]} />
                 <View style={styles.statItem}>
-                    <Text style={styles.statValue}>%85</Text>
-                    <Text style={styles.statLabel}>İştah</Text>
+                    <Text style={[styles.statValue, { color: '#FFFFFF' }]}>%85</Text>
+                    <Text style={[styles.statLabel, { color: '#E0E0E0' }]}>İştah</Text>
                 </View>
-                <View style={styles.statDivider} />
+                <View style={[styles.statDivider, { backgroundColor: 'rgba(255,255,255,0.3)' }]} />
                 <View style={styles.statItem}>
-                    <Text style={styles.statValue}>5/7</Text>
-                    <Text style={styles.statLabel}>Kayıt</Text>
+                    <Text style={[styles.statValue, { color: '#FFFFFF' }]}>5/7</Text>
+                    <Text style={[styles.statLabel, { color: '#E0E0E0' }]}>Kayıt</Text>
                 </View>
             </View>
         </View>
